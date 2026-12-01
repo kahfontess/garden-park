@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {reactive} from 'vue';
 import {configure,emptyState,enter,exportData,fee,importData,leave,normalizePlate,read,save,STORAGE_KEY,validateState} from '../src/parking.mjs';
 const NOW=Date.UTC(2025,0,1,12);
 const HOUR=3600000;
@@ -18,6 +19,16 @@ test('registra entrada com tarifa atual e preserva estado anterior',()=>{
   assert.equal(next.tickets[0].rateCents,800);
   assert.equal(next.tickets[0].leftAt,null);
   assert.equal(next.tickets[0].plate,'ABC1D23');
+});
+test('estado reativo real do Vue permite entrada, configuração, gravação e saída',()=>{
+  const disk=storage();
+  const wrapped=reactive(emptyState());
+  const added=save(disk,enter(wrapped,input,NOW),0,NOW);
+  const updated=configure(reactive(added),{...added.settings,rateCents:900},NOW);
+  const configured=save(disk,reactive(updated),1,NOW);
+  const ended=leave(reactive(configured),configured.tickets[0].id,NOW+HOUR);
+  assert.equal(save(disk,ended,2,NOW+HOUR).tickets[0].amountCents,800);
+  assert.equal(wrapped.tickets.length,0);
 });
 test('recusa duplicidade de placa normalizada e pátio lotado',()=>{
   const state=first();

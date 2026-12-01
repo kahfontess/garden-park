@@ -84,7 +84,7 @@ A revisão atualiza a base para Vue 3/Vite, separa as regras da interface, imple
 
 ## Verificação e publicação
 
-Os 14 testes verificam placas, duplicidade, lotação, validação de dados, tolerância, horas iniciadas, preservação de tarifa, saída única, capacidade, leitura/gravação, versão desatualizada, erro de quota e importação/exportação. Os testes usam armazenamento em memória e veículos fictícios.
+Os 15 testes verificam placas, duplicidade, lotação, validação de dados, tolerância, horas iniciadas, preservação de tarifa, saída única, capacidade, leitura/gravação, versão desatualizada, erro de quota e importação/exportação. Incluem o estado reativo real do Vue, para verificar a passagem entre a interface e as regras. Os testes usam armazenamento em memória e veículos fictícios.
 
 O workflow compila e testa antes da publicação. No GitHub, configure Settings → Pages → Source como **GitHub Actions**. O workflow de pull request apenas verifica; a publicação acontece na branch `main` ou quando acionada manualmente. O endereço só deve ser anunciado como ativo depois de o deploy terminar e a página ser conferida.
 

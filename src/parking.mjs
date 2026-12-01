@@ -6,6 +6,12 @@ export function emptyState() {
 function requireValue(condition,message) {if(!condition) throw new Error(message);}
 function integer(value,min,max) {return Number.isSafeInteger(value)&&value>=min&&value<=max;}
 function text(value,min,max) {return typeof value==='string'&&value.trim().length>=min&&value.trim().length<=max&&!/[\x00-\x1f\x7f]/.test(value);}
+function cloneState(state) {
+  // Copy the serializable domain fields, including when Vue wraps them in a Proxy.
+  return {schema:state.schema,revision:state.revision,
+    settings:{capacity:state.settings.capacity,rateCents:state.settings.rateCents,graceMinutes:state.settings.graceMinutes},
+    tickets:state.tickets.map(t=>({id:t.id,plate:t.plate,vehicle:t.vehicle,type:t.type,enteredAt:t.enteredAt,leftAt:t.leftAt,amountCents:t.amountCents,rateCents:t.rateCents,graceMinutes:t.graceMinutes}))};
+}
 export function normalizePlate(value) {
   requireValue(typeof value==='string','Informe uma placa válida.');
   const plate=value.trim().toUpperCase().replace(/[\s-]/g,'');
@@ -53,20 +59,20 @@ export function enter(state,input,now=Date.now(),id=crypto.randomUUID()) {
   const active=state.tickets.filter(t=>t.leftAt===null);
   requireValue(active.length<state.settings.capacity,'Estacionamento lotado.');
   requireValue(!active.some(t=>t.plate===plate),'Esta placa já está no estacionamento.');
-  const next=structuredClone(state);
+  const next=cloneState(state);
   next.tickets.push({id,plate,vehicle:input.vehicle.trim(),type:input.type,enteredAt:now,leftAt:null,amountCents:null,rateCents:state.settings.rateCents,graceMinutes:state.settings.graceMinutes});
   return validateState(next,now);
 }
 export function leave(state,id,now=Date.now()) {
   validateState(state,now);
-  const next=structuredClone(state),ticket=next.tickets.find(t=>t.id===id&&t.leftAt===null);
+  const next=cloneState(state),ticket=next.tickets.find(t=>t.id===id&&t.leftAt===null);
   requireValue(ticket,'Registro ativo não encontrado. Atualize a tela.');
   ticket.amountCents=fee(ticket,now);ticket.leftAt=now;
   return validateState(next,now);
 }
 export function configure(state,settings,now=Date.now()) {
   validateSettings(settings);
-  return validateState({...structuredClone(state),settings:{...settings}},now);
+  return validateState({...cloneState(state),settings:{...settings}},now);
 }
 export function read(storage,now=Date.now()) {
   const raw=storage.getItem(STORAGE_KEY);
@@ -76,7 +82,7 @@ export function read(storage,now=Date.now()) {
 export function save(storage,next,expectedRevision,now=Date.now()) {
   const current=read(storage,now);
   requireValue(current.revision===expectedRevision,'Os registros mudaram em outra aba. Atualize a tela antes de continuar.');
-  const result=validateState({...structuredClone(next),revision:expectedRevision+1},now);
+  const result=validateState({...cloneState(next),revision:expectedRevision+1},now);
   try{storage.setItem(STORAGE_KEY,JSON.stringify(result));}catch{throw new Error('O navegador não conseguiu salvar os dados. Nenhuma alteração foi confirmada. Exporte um backup e confira o armazenamento disponível.');}
   return result;
 }
