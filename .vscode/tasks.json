@@ -1,0 +1,1 @@
+{"version":"2.0.0","tasks":[{"label":"Garden Park: executar","type":"npm","script":"dev","isBackground":true,"problemMatcher":[]},{"label":"Garden Park: testar","type":"npm","script":"test","problemMatcher":[],"group":"test"},{"label":"Garden Park: compilar","type":"npm","script":"build","problemMatcher":[],"group":"build"}]}
